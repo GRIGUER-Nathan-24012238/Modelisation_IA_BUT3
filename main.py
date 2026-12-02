@@ -52,20 +52,18 @@ B -> retourne un nombre :
 
 
 
-pas = 0.75
+pas = 0.1
 count = 0
 erreur_precedente = 1000*1000
 
 while True:
 
-  A_full = []
   R = Reseau(W,B)
-  
-  for i in range(len(X_full)):
-    A = R.exec(X_full[i])
-    A_full.append(A)
 
-  erreur = rp.error_function(L_cible, [ligne[-1] for ligne in A_full])
+  # tous les exemples d'un coup : A[-1] contient la sortie du réseau pour chaque exemple (1 ligne = 1 exemple)
+  A = R.exec(X_full)
+
+  erreur = rp.error_function(L_cible, A[-1])
   if erreur < 0.0000001:
     break
 
@@ -80,7 +78,7 @@ while True:
   B_avant = list(B)
 
 
-  W, B = rp.retropagation(A_full, L_cible, W, B, pas) # copie par reference donc pas besoin de faire R = Reseau(W,B)
+  W, B = rp.retropagation(A, L_cible, W, B, pas) # copie par reference donc pas besoin de faire R = Reseau(W,B)
 
   count += 1
   if count % 100 == 0:

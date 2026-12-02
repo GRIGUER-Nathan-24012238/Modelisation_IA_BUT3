@@ -15,7 +15,8 @@ class Reseau:
     def calcul_Z(self, X):
         A = [np.array(X)]
         for i in range(len(self.W)):
-            z=(self.W[i] @ A[-1] + self.B[i]) # Produit scalaire z=A(i-1)*W[i]+B[i]
+            # z = A(i-1)*W[i]+B[i] : marche pour 1 exemple ou pour tous les exemples d'un coup (1 ligne = 1 exemple)
+            z = A[-1] @ np.transpose(self.W[i]) + self.B[i]
             A.append(self.sigmoid(z))
         return A
     

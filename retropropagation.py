@@ -52,23 +52,23 @@ def retropagation(A_full, Y_full, W, B, pas):
         grad_acc_W.append(np.zeros((len(W[j]), len(W[j][0]))))
         grad_acc_B.append(np.zeros(len(B[j])))    
 
-    for i in range(len(A_full)):
+    # tous les exemples d'un coup (1 ligne = 1 exemple)
 
-        # vecteur de gradient pour la couche de sortie actuel mais evolue et devient pour chaque couche caché
-        grad = (A_full[i][-1]  - Y_full[i]) * derive_sigmoid(A_full[i][-1]) 
+    # vecteur de gradient pour la couche de sortie actuel mais evolue et devient pour chaque couche caché
+    grad = (A_full[-1]  - Y_full) * derive_sigmoid(A_full[-1])
 
-        for j in range(len(W) - 1, -1, -1):
-            grad_acc_W[j] += np.outer(grad, np.transpose(A_full[i][j]))
-            grad_acc_B[j] += grad
+    for j in range(len(W) - 1, -1, -1):
+        grad_acc_W[j] += np.transpose(grad) @ A_full[j] # le @ additionne deja tous les exemples
+        grad_acc_B[j] += np.sum(grad, axis=0)
 
-            grad = (np.transpose(W[j]) @ grad) * derive_sigmoid(A_full[i][j]) # dérivé partiel * dérivé sigmoid
+        grad = (grad @ np.array(W[j])) * derive_sigmoid(A_full[j]) # dérivé partiel * dérivé sigmoid
 
 
 
     # Maj weights and biais
     for j in range(len(W)):
-        W[j] = np.array(W[j]) - pas * grad_acc_W[j] / len(A_full)
-        B[j] = np.array(B[j]) - pas * grad_acc_B[j] / len(A_full)
+        W[j] = np.array(W[j]) - pas * grad_acc_W[j] / len(Y_full) # len(Y_full) = nombre d'exemples
+        B[j] = np.array(B[j]) - pas * grad_acc_B[j] / len(Y_full)
 
     return W, B
 
