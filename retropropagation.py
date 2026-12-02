@@ -58,7 +58,7 @@ def retropagation(A_full, Y_full, W, B, pas):
         grad = (A_full[i][-1]  - Y_full[i]) * derive_sigmoid(A_full[i][-1]) 
 
         for j in range(len(W) - 1, -1, -1):
-            grad_acc_W[j] += np.outer(grad, A_full[i][j])
+            grad_acc_W[j] += np.outer(grad, np.transpose(A_full[i][j]))
             grad_acc_B[j] += grad
 
             grad = (np.transpose(W[j]) @ grad) * derive_sigmoid(A_full[i][j]) # dérivé partiel * dérivé sigmoid

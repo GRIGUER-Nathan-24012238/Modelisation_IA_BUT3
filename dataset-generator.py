@@ -2,9 +2,14 @@ import csv
 import itertools
 
 
+NOMBRE_ENTREES = 10
+
 def calculer_sortie(liste):
-    if 1 not in liste:
-        return 0  # Cas limite : aucun 1 dans la liste
+    if liste.count(1) <= 1:
+        sol = [0] * NOMBRE_ENTREES
+        sol[0] = 1
+        return sol  # Cas limite : aucun 1 dans la liste
+
 
     taille = len(liste)
     # Index du premier 1
@@ -14,12 +19,16 @@ def calculer_sortie(liste):
 
     x = taille - premier_index
     y = taille - dernier_index
-    return x - y
+
+    sol = [0] * NOMBRE_ENTREES
+    sol[x-y] = 1
+
+    return sol
 
 
 # Génération des 256 combinaisons possibles de taille 8
 dataset = []
-for comb in itertools.product([0, 1], repeat=8):
+for comb in itertools.product([0, 1], repeat=NOMBRE_ENTREES):
     entree = list(comb)
     sortie = calculer_sortie(entree)
     dataset.append((entree, sortie))
