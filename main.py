@@ -2,19 +2,17 @@ from reseau import Reseau
 import numpy as np
 import retropropagation as rp
 from random import randint
-import pandas as pd
+
 
 """Indique la disposition du reseau (3 neurone pour la 1er couche, 3 pour la 2e, 1 pour la 3e)"""
 reseau = [3, 3, 3, 10]
 
 """Données d'entrée"""
-X_full = pd.read_csv("dataset.csv")
-
+X_full = np.loadtxt("dataset.csv", delimiter=",")[:, :10]
 
 
 """Cibles"""
-L_cible = pd.read_csv("dataset.csv")
-
+L_cible = np.loadtxt("dataset.csv", delimiter=",")[:, 10:]
 """
 Initialisation des Poids :
 Pour la 1er couche on fait en fonction de la taille des données d'entrée.
@@ -52,30 +50,43 @@ B -> retourne un nombre :
 """
 
 
-R = Reseau(W,B)
 
-pas = 0.5
+
+pas = 0.75
 count = 0
-while True:
-    
-  A_full = []
+erreur_precedente = 1000*1000
 
+while True:
+
+  A_full = []
+  R = Reseau(W,B)
+  
   for i in range(len(X_full)):
     A = R.exec(X_full[i])
     A_full.append(A)
 
-  W, B = rp.retropagation(A_full, L_cible, W, B, pas) # copie par reference donc pas besoin de faire R = Reseau(W,B)
-
   erreur = rp.error_function(L_cible, [ligne[-1] for ligne in A_full])
-  if erreur < 0.000001:
+  if erreur < 0.0000001:
     break
 
-  count += 1
-  if count % 5000 == 0:
-    print("avance : ", erreur)
-    pas = pas * 0.99
+  if erreur > erreur_precedente:
+    W = list(W_avant)
+    B = list(B_avant)
+    pas = pas * 0.75
+    continue
 
-print("Poids finaux :")
+  erreur_precedente = erreur
+  W_avant = list(W)
+  B_avant = list(B)
+
+
+  W, B = rp.retropagation(A_full, L_cible, W, B, pas) # copie par reference donc pas besoin de faire R = Reseau(W,B)
+
+  count += 1
+  if count % 100 == 0:
+    print(f"tour {count} | erreur {erreur:.8f} | pas {pas:.4f}", end="\r")
+
+print("\n\nPoids finaux :")
 for w in W:
     print(np.round(w, 2))
 
@@ -92,8 +103,8 @@ for i in range(len(X_full)):
           "Cible :", L_cible[i])
 
 
-for i in range(10):
-    X = np.array([randint(0, 1) for _ in range(9)])
+for i in range(len(X_full[0])):
+    X = np.array([randint(0, 1) for _ in range(len(X_full[0][0]))])
     A = R.exec(X)
     print("Entrée :", X,
           "Sortie :", np.round(A[-1], 2))

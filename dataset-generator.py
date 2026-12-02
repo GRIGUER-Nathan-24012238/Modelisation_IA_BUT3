@@ -36,8 +36,7 @@ for comb in itertools.product([0, 1], repeat=NOMBRE_ENTREES):
 # Exportation en fichier CSV
 with open("dataset.csv", "w", newline="") as f:
     writer = csv.writer(f)
-    writer.writerow(["entree", "sortie"])
     for entree, sortie in dataset:
-        writer.writerow([entree, sortie])
+        writer.writerow(entree + sortie)
 
 print(f"Jeu de données généré avec succès : {len(dataset)} lignes.")
