@@ -72,16 +72,16 @@ while True:
     A = R.exec(X_full[i])
     A_full.append(A)
 
-  W, B = rp.retropagation(A_full, L_cible, W, B, pas)
-  R = Reseau(W,B)
+  W, B = rp.retropagation(A_full, L_cible, W, B, pas) # copie par reference donc pas besoin de faire R = Reseau(W,B)
 
-  if rp.error_function(L_cible, [ligne[-1] for ligne in A_full]) < 0.0000001:
+  erreur = rp.error_function(L_cible, [ligne[-1] for ligne in A_full])
+  if erreur < 0.000001:
     break
 
   count += 1
-  if count % 2500 == 0:
-    print("avance : ", rp.error_function(L_cible, [ligne[-1] for ligne in A_full]))
-    pas = pas * 0.95
+  if count % 5000 == 0:
+    print("avance : ", erreur)
+    pas = pas * 0.98
 
 print("Poids finaux : ", W)
 print("Biais finaux : ", B)
