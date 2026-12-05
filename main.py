@@ -8,11 +8,11 @@ from random import randint
 reseau = [3, 3, 3, 10]
 
 """Données d'entrée"""
-X_full = np.loadtxt("dataset.csv", delimiter=",")[:, :10]
+X_full = np.loadtxt("training_data.csv", delimiter=",")[:, :10]
 
 
 """Cibles"""
-L_cible = np.loadtxt("dataset.csv", delimiter=",")[:, 10:]
+L_cible = np.loadtxt("training_data.csv", delimiter=",")[:, 10:]
 """
 Initialisation des Poids :
 Pour la 1er couche on fait en fonction de la taille des données d'entrée.
@@ -96,17 +96,25 @@ for b in B:
     print(np.round(b, 2))
 
 
-# test avec ces données d'entrainement
+# test sur les données jamais vues pendant l'entrainement :
 #for i in range(len(X_full)):
 #    A = R.exec(X_full[i])
 #    print("Entrée :", X_full[i],
 #          "Sortie :", np.round(A[-1], 2),
 #          "Cible :", L_cible[i])
+test = np.loadtxt("test_data.csv", delimiter=",")
+R = Reseau(W, B)
+bonnes_reponses = 0
+for i in range(len(test)):
+    A = R.exec(test[i, :10])
+    print("Entrée :", test[i, :10],
+          "Sortie :", np.round(A[-1], 2),
+          "Cible :", test[i, 10:])
 
+    # bonne réponse si la plus grande sortie du réseau est au même endroit que le 1 de la cible
+    sortie = list(A[-1])
+    cible = list(test[i, 10:])
+    if sortie.index(max(sortie)) == cible.index(1):
+        bonnes_reponses += 1
 
-for i in range(50):
-    X = np.array([randint(0, 1) for _ in range(len(X_full[0]))])
-    A = R.exec(X)
-    print("Entrée :", X,
-          "Sortie :", np.round(A[-1], 2))
-
+print("Pourcentage de bonnes réponses :", bonnes_reponses * 100 / len(test), "%")
