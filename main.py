@@ -52,37 +52,40 @@ B -> retourne un nombre :
 
 
 
-pas = 0.1
+pas = 1
 count = 0
 erreur_precedente = 1000*1000
 
-while True:
+try:
+  while True:
 
-  R = Reseau(W,B)
+    R = Reseau(W,B)
 
-  # tous les exemples d'un coup : A[-1] contient la sortie du réseau pour chaque exemple (1 ligne = 1 exemple)
-  A = R.exec(X_full)
+    # tous les exemples d'un coup : A[-1] contient la sortie du réseau pour chaque exemple (1 ligne = 1 exemple)
+    A = R.exec(X_full)
 
-  erreur = rp.error_function(L_cible, A[-1])
-  if erreur < 0.0000001:
-    break
+    erreur = rp.error_function(L_cible, A[-1])
+    if erreur < 0.0000001:
+      break
 
-  if erreur > erreur_precedente:
-    W = list(W_avant)
-    B = list(B_avant)
-    pas = pas * 0.75
-    continue
+    if erreur > erreur_precedente:
+      W = list(W_avant)
+      B = list(B_avant)
+      pas = pas * 0.75
+      continue
 
-  erreur_precedente = erreur
-  W_avant = list(W)
-  B_avant = list(B)
+    erreur_precedente = erreur
+    W_avant = list(W)
+    B_avant = list(B)
 
 
-  W, B = rp.retropagation(A, L_cible, W, B, pas) # copie par reference donc pas besoin de faire R = Reseau(W,B)
+    W, B = rp.retropagation(A, L_cible, W, B, pas) # copie par reference donc pas besoin de faire R = Reseau(W,B)
 
-  count += 1
-  if count % 100 == 0:
-    print(f"tour {count} | erreur {erreur:.8f} | pas {pas:.4f}", end="\r")
+    count += 1
+    if count % 100 == 0:
+      print(f"tour {count} | erreur {erreur:.8f} | pas {pas:.4f}", end="\r")
+except KeyboardInterrupt:
+  print("\nArrêt avec Ctrl+C : on affiche les poids calculés jusqu'ici")
 
 print("\n\nPoids finaux :")
 for w in W:
@@ -94,15 +97,15 @@ for b in B:
 
 
 # test avec ces données d'entrainement
-for i in range(len(X_full)):
-    A = R.exec(X_full[i])
-    print("Entrée :", X_full[i],
-          "Sortie :", np.round(A[-1], 2),
-          "Cible :", L_cible[i])
+#for i in range(len(X_full)):
+#    A = R.exec(X_full[i])
+#    print("Entrée :", X_full[i],
+#          "Sortie :", np.round(A[-1], 2),
+#          "Cible :", L_cible[i])
 
 
-for i in range(len(X_full[0])):
-    X = np.array([randint(0, 1) for _ in range(len(X_full[0][0]))])
+for i in range(50):
+    X = np.array([randint(0, 1) for _ in range(len(X_full[0]))])
     A = R.exec(X)
     print("Entrée :", X,
           "Sortie :", np.round(A[-1], 2))
