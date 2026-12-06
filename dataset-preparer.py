@@ -22,5 +22,5 @@ def pars_data(pourcentage_de_donnee_entrainement_souhaite):
     np.savetxt("./training_data.csv", training_data, delimiter=",", fmt="%d")
     np.savetxt("./test_data.csv", test_data, delimiter=",", fmt="%d")
 
-pars_data(70)
+pars_data(50)
 

@@ -3,16 +3,16 @@ import numpy as np
 import retropropagation as rp
 from random import randint
 
-
+NOMBRE_ENTREES = 12
 """Indique la disposition du reseau"""
-reseau = [3, 3, 3, 10]
+reseau = [12, 10, 10, 12]
 
 """Données d'entrée"""
-X_full = np.loadtxt("training_data.csv", delimiter=",")[:, :10]
+X_full = np.loadtxt("training_data.csv", delimiter=",")[:, :NOMBRE_ENTREES]
 
 
 """Cibles"""
-L_cible = np.loadtxt("training_data.csv", delimiter=",")[:, 10:]
+L_cible = np.loadtxt("training_data.csv", delimiter=",")[:, NOMBRE_ENTREES:2*NOMBRE_ENTREES]
 """
 Initialisation des Poids :
 Pour la 1er couche on fait en fonction de la taille des données d'entrée.
@@ -106,14 +106,14 @@ test = np.loadtxt("test_data.csv", delimiter=",")
 R = Reseau(W, B)
 bonnes_reponses = 0
 for i in range(len(test)):
-    A = R.exec(test[i, :10])
-    print("Entrée :", test[i, :10],
-          "Sortie :", np.round(A[-1], 2),
-          "Cible :", test[i, 10:])
+    A = R.exec(test[i, :NOMBRE_ENTREES])
+    #print("Entrée :", test[i, :NOMBRE_ENTREES],
+    #      "Sortie :", np.round(A[-1], 2),
+    #      "Cible :", test[i, NOMBRE_ENTREES:2*NOMBRE_ENTREES])
 
     # bonne réponse si la plus grande sortie du réseau est au même endroit que le 1 de la cible
     sortie = list(A[-1])
-    cible = list(test[i, 10:])
+    cible = list(test[i, NOMBRE_ENTREES:2*NOMBRE_ENTREES])
     if sortie.index(max(sortie)) == cible.index(1):
         bonnes_reponses += 1
 
