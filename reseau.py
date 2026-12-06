@@ -7,7 +7,7 @@ class Reseau:
         self.W=W
         self.B=B
 
-    """Fonction d'activation sigmoid (à ne pas utiliser pour l'instant)"""
+    """Fonction d'activation sigmoid"""
     def sigmoid(self,z):
         return (1 / (1 + np.exp(-z)))
 
@@ -22,7 +22,7 @@ class Reseau:
     
     """Calcul des erreurs pour chaque prédiction en fonction de la cible"""
     def calcul_E(self, Z, L_cible):
-        e = (L_cible - Z) ** 2
+        e = 0.5 * (L_cible - Z) ** 2
         return e
 
     """Execution des fonctions essentiels du neurone (Calcul de la prédiction et de l'erreur)"""

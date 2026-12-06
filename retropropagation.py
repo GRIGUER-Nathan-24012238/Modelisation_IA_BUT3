@@ -1,15 +1,16 @@
 import numpy as np
 
 
-def derive_sigmoid(z):
+def derive_sigmoid(a):
     """
     Calculate the derivative of the sigmoid function.
 
     Parameters:
-        z (float): The input value for which to calculate the derivative.
+        a (float): The value after the sigmoid, a = sigmoid(z).
+            The derivative is then sigmoid(z) * (1 - sigmoid(z)) = a * (1 - a).
     """
     # return np.exp(z) / ((1 + np.exp(z)) ** 2)
-    return z * (1 - z)
+    return a * (1 - a)
 
 def error_function(Y, Z):
     """

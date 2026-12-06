@@ -4,7 +4,7 @@ import retropropagation as rp
 from random import randint
 
 
-"""Indique la disposition du reseau (3 neurone pour la 1er couche, 3 pour la 2e, 1 pour la 3e)"""
+"""Indique la disposition du reseau"""
 reseau = [3, 3, 3, 10]
 
 """Données d'entrée"""
