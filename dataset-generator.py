@@ -12,9 +12,7 @@ def calculer_sortie(liste):
 
 
     taille = len(liste)
-    # Index du premier 1
     premier_index = liste.index(1)
-    # Index du dernier 1
     dernier_index = taille - 1 - liste[::-1].index(1)
 
     x = taille - premier_index

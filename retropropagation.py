@@ -2,79 +2,81 @@ import numpy as np
 
 
 def derive_sigmoid(a):
-    """
-    Calculate the derivative of the sigmoid function.
+    """Dérivée de la sigmoïde.
 
-    Parameters:
-        a (float): The value after the sigmoid, a = sigmoid(z).
-            The derivative is then sigmoid(z) * (1 - sigmoid(z)) = a * (1 - a).
+    Args:
+        a (float | np.ndarray): valeur déjà passée dans la sigmoïde.
+
+    Returns:
+        float | np.ndarray: a * (1 - a).
     """
-    # return np.exp(z) / ((1 + np.exp(z)) ** 2)
     return a * (1 - a)
 
-def error_function(Y, Z):
-    """
-    Calculate the error between the target output and the predicted output.
 
-    Parameters:
-        Y (numpy): The target output values.
-        Z (numpy): The predicted output values.
+def error_function(Y, Z):
+    """Erreur moyenne entre la cible et la prédiction.
+
+    Args:
+        Y (np.ndarray): sorties cibles.
+        Z (np.ndarray): sorties prédites.
+
+    Returns:
+        float: moyenne de ½ (y − a)².
     """
     return np.mean(0.5 * (Y - Z) ** 2)
 
-        
-def retropagation(A_full, Y_full, W, B, pas):
-    """
-    Calculate the right Weight and Bias for the network using retropropagation.
 
-    Parameters:
-        A_full (numpy): The activation values for all examples.
-        Y_full (numpy): The target output values of the network with all exemples and with the hidden layers.
-            Y = [Y1, Y2, ..., Yn] where Yi is the target output of the i-th layer.
-        W (numpy): The weights of the network. W = [W1, W2, ..., Wn] where Wi (a list) is the weights of the i-th layer.
-        B (numpy): The biases of the network.
-        pas (float): The learning rate for the retropropagation algorithm.
+def retropagation(A_full, Y_full, W, B, pas):
+    """Fait un pas de descente de gradient sur les poids et les biais.
+
+    A_full[0] est l'entrée, W[j] et B[j] sont ceux de la couche l = j + 1.
+    n = nombre d'exemples, η = pas.
+
+    Args:
+        A_full (list[np.ndarray]): activations de chaque couche (1 ligne = 1 exemple).
+        Y_full (np.ndarray): sorties cibles (1 ligne = 1 exemple).
+        W (list): poids de chaque couche.
+        B (list): biais de chaque couche.
+        pas (float): taux d'apprentissage η.
 
     Returns:
-        W (numpy): The updated weights of the network after retropropagation.
-        B (numpy): The updated biases of the network after retropropagation.
+        tuple: (W, B) mis à jour.
     """
-
-    # Error cost used 1/2 * (Y - Z)^2
-
-    
-    # accumulation gradient W 
-    # pour ensuite faire la moyenne sur les exemples
+    # Un gradient par couche, de même forme que W et B, qui part de 0
     grad_acc_W = []
-
-    # accumulation gradient B
     grad_acc_B = []
     for j in range(len(W)):
         grad_acc_W.append(np.zeros((len(W[j]), len(W[j][0]))))
-        grad_acc_B.append(np.zeros(len(B[j])))    
+        grad_acc_B.append(np.zeros(len(B[j])))
 
-    # tous les exemples d'un coup (1 ligne = 1 exemple)
+    # Erreur de la sortie : écart avec la cible × pente de la sigmoïde
+    # δᴸ = (aᴸ − y) ⊙ aᴸ(1 − aᴸ)
+    grad = (A_full[-1] - Y_full) * derive_sigmoid(A_full[-1])
 
-    # vecteur de gradient pour la couche de sortie actuel mais evolue et devient pour chaque couche caché
-    grad = (A_full[-1]  - Y_full) * derive_sigmoid(A_full[-1])
-
+    # On remonte de la sortie vers l'entrée
     for j in range(len(W) - 1, -1, -1):
-        grad_acc_W[j] += np.transpose(grad) @ A_full[j] # le @ additionne deja tous les exemples
+        # Poids : erreur de la couche × activation d'avant
+        # gWˡ += δˡ (aˡ⁻¹)ᵀ
+        grad_acc_W[j] += np.transpose(grad) @ A_full[j]
+
+        # Biais : somme des erreurs sur les exemples
+        # gbˡ += δˡ
         grad_acc_B[j] += np.sum(grad, axis=0)
 
-        grad = (grad @ np.array(W[j])) * derive_sigmoid(A_full[j]) # dérivé partiel * dérivé sigmoid
+        # Erreur de la couche d'avant : on renvoie l'erreur en arrière à travers les poids
+        # δˡ⁻¹ = (Wˡ)ᵀ δˡ ⊙ aˡ⁻¹(1 − aˡ⁻¹)
+        grad = (grad @ np.array(W[j])) * derive_sigmoid(A_full[j])
 
-
-
-    # Maj weights and biais
+    # Descente de gradients : Wˡ −= η · gWˡ / n ;  bˡ −= η · gbˡ / n 
     for j in range(len(W)):
-        W[j] = np.array(W[j]) - pas * grad_acc_W[j] / len(Y_full) # len(Y_full) = nombre d'exemples
+        # Wˡ −= η · gWˡ / n
+        W[j] = np.array(W[j]) - pas * grad_acc_W[j] / len(Y_full)
+        # bˡ −= η · gbˡ / n
         B[j] = np.array(B[j]) - pas * grad_acc_B[j] / len(Y_full)
 
     return W, B
 
 """
-pour chaque époque :
   gWˡ = 0 ;  gbˡ = 0
 
   pour chaque exemple (x, y) :
