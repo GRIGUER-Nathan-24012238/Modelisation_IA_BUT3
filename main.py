@@ -1,20 +1,19 @@
-import random
-import time
-
-import numpy as np
-
 from reseau import Reseau
+import numpy as np
 import retropropagation as rp
+import random 
+import time
+import math
 
 NOMBRE_ENTREES = 12
 PAS_DEPART = 5
 ERREUR_CIBLE = 0.00001  # on s'arrête quand l'erreur passe sous cette valeur
-MAX_TOURS = 20000         # nombre maximum de tours d'entraînement par réseau
-GRAINE = 42               # None pour avoir des poids différents à chaque lancement
+MAX_TOURS = 1000        # nombre maximum de tours d'entraînement par réseau
 NB_EXEMPLES = 10          # nombre d'exemples affichés à la fin
-AFFICHER_POIDS = False    # True pour afficher les poids et biais de chaque réseau
+AFFICHER_POIDS = False  
 
-# Réseaux à comparer : neurones des couches cachées (la couche de sortie est ajoutée toute seule)
+
+"""Indique la disposition des reseaux"""
 RESEAUX = [[8], [20], [10, 10], [16, 16], [12, 12, 12]]
 
 
@@ -31,6 +30,11 @@ def charger(fichier):
     return donnees[:, :NOMBRE_ENTREES], donnees[:, NOMBRE_ENTREES:2*NOMBRE_ENTREES]
 
 
+"""
+Initialisation des Poids :
+Pour la 1er couche on fait en fonction de la taille des données d'entrée.
+(le nombre de poids pour un neurone correspond aux nombres de neurones de la couche précédente)
+"""
 def creer_reseau(couches):
     """Crée des poids au hasard entre -1 et 1 et des biais à 0.
 
@@ -57,6 +61,18 @@ def creer_reseau(couches):
         B.append(B_couche)
     return W, B
 
+"""
+W -> retourne une liste:
+- x : indice couche
+- y : indice neurone
+"""
+
+"""
+B -> retourne un nombre :
+- x : indice couche
+- y : indice neurone
+"""
+
 
 def entrainer(W, B, X, Y, nom):
     """Entraîne le réseau par descente de gradient.
@@ -78,6 +94,7 @@ def entrainer(W, B, X, Y, nom):
     tours = 0
     erreur_precedente = 1000 * 1000
     interrompu = False
+    print("Entrainement du réseau :", nom)
 
     try:
         while tours < MAX_TOURS:
@@ -104,8 +121,12 @@ def entrainer(W, B, X, Y, nom):
             W, B = rp.retropagation(A, Y, W, B, pas)
 
             tours += 1
-            if tours % 100 == 0:
-                print(f"{nom:<18} tour {tours:>6} | erreur {erreur:.8f} | pas {pas:.4f}", end="\r")
+            nbr_chiffres = math.log10(MAX_TOURS) - 1
+            affiche_tour = 10**nbr_chiffres *5
+            
+            if tours % affiche_tour == 0:
+                print(f"tour {tours} | erreur {erreur:.4f} | pas {pas}", end="\n")
+
     except KeyboardInterrupt:
         interrompu = True
 
@@ -126,11 +147,12 @@ def evaluer(W, B, X, Y):
     """
     sortie = Reseau(W, B).calcul_A(X)[-1]
     erreur = rp.error_function(Y, sortie)
-
-    # Position du 1 prédit = neurone de sortie le plus actif
-    predictions = np.argmax(sortie, axis=1)
-    pourcentage = np.mean(predictions == np.argmax(Y, axis=1)) * 100
-    return erreur, pourcentage, predictions
+    bonnes_reponses = 0
+    for i in range(len(sortie)):
+        if np.argmax(sortie[i]) == np.argmax(Y[i]):
+            bonnes_reponses += 1
+    pourcentage = bonnes_reponses * 100 / len(sortie)
+    return erreur, pourcentage, sortie
 
 
 def afficher_poids(nom, W, B):
@@ -149,27 +171,6 @@ def afficher_poids(nom, W, B):
         print(np.round(b, 2))
 
 
-def afficher_tableau(resultats):
-    """Affiche un tableau qui compare les réseaux.
-
-    Args:
-        resultats (list[dict]): résultat de chaque réseau.
-    """
-    meilleur = max(r["test"] for r in resultats)
-    largeur = 74
-
-    print("\n" + "=" * largeur)
-    print(f"{'Réseau':<18}{'Tours':>8}{'Erreur':>12}{'Train':>9}{'Test':>9}{'Temps':>9}")
-    print("-" * largeur)
-    for r in resultats:
-        note = "  <- meilleur" if r["test"] == meilleur else ""
-        if r["interrompu"]:
-            note += "  (interrompu)"
-        print(f"{r['nom']:<18}{r['tours']:>8}{r['erreur']:>12.6f}"
-              f"{r['train']:>8.1f}%{r['test']:>8.1f}%{r['temps']:>8.1f}s{note}")
-    print("=" * largeur)
-
-
 def afficher_exemples(resultat, X, Y, nombre):
     """Affiche quelques exemples avec l'entrée, la position prédite et la position attendue.
 
@@ -179,22 +180,34 @@ def afficher_exemples(resultat, X, Y, nombre):
         Y (np.ndarray): cibles.
         nombre (int): nombre d'exemples à afficher.
     """
-    _, _, predictions = evaluer(resultat["W"], resultat["B"], X[:nombre], Y[:nombre])
-    cibles = np.argmax(Y[:nombre], axis=1)
+    _, pourcentage, sortie = evaluer(resultat["W"], resultat["B"], X[:nombre], Y[:nombre])
+    print()
+    print("-"*50)
+    print()
+    print(f"Meilleur réseau : {resultat['nom']} avec {resultat['test']:.2f} % de réussite")
 
-    print(f"\n{nombre} exemples de test avec le réseau {resultat['nom']} :")
-    print(f"{'X':<14}{'Prédiction':>12}{'Cible':>8}")
-    for x, prediction, cible in zip(X[:nombre], predictions, cibles):
-        bits = "".join(str(int(b)) for b in x)
-        resultat_ok = "✓" if prediction == cible else "✗"
-        print(f"{bits:<14}{prediction:>12}{cible:>8}  {resultat_ok}")
+    print(f"\n{nombre} exemples avec le réseau {resultat['nom']} :")
+    for i in range(nombre):
+        prediction = np.argmax(sortie[i])
+        cible = np.argmax(Y[i])
+        if prediction==cible:
+            verdict = "Correct"
+        else:
+            verdict = "Incorrect"
+        print(f"cible {X[i]} | prédiction {prediction}, {verdict}")
 
+
+def choisit_meilleur_reseau(resultats):
+    meilleur = resultats[0]
+    for r in resultats:
+        if r["test"] > meilleur["test"]:
+            meilleur = r
+    return meilleur
 
 def main():
-    random.seed(GRAINE)
     X_train, Y_train = charger("training_data.csv")
     X_test, Y_test = charger("test_data.csv")
-
+    
     resultats = []
     for cachees in RESEAUX:
         couches = cachees + [NOMBRE_ENTREES]
@@ -206,22 +219,28 @@ def main():
         temps = time.time() - debut
 
         erreur, reussite_train, _ = evaluer(W, B, X_train, Y_train)
-        _, reussite_test, _ = evaluer(W, B, X_test, Y_test)
+        _, reussite_test, predictions = evaluer(W, B, X_test, Y_test)
+
         resultats.append({"nom": nom, "W": W, "B": B, "tours": tours, "erreur": erreur,
                           "train": reussite_train, "test": reussite_test,
                           "temps": temps, "interrompu": interrompu})
 
-        # Les espaces à la fin effacent la ligne de progression
-        print(f"{nom:<18} terminé en {temps:.1f} s" + " " * 40)
+        print(f"  terminé en {temps:.3f} s")
+        print(f"  réussite entraînement : {reussite_train:.2f} %")
+        print(f"  réussite test         : {reussite_test:.2f} %")
+        print()
+
         if AFFICHER_POIDS:
             afficher_poids(nom, W, B)
+
+
 
         # Ctrl+C : on n'entraîne pas les réseaux suivants
         if interrompu:
             break
 
-    afficher_tableau(resultats)
-    meilleur = max(resultats, key=lambda r: r["test"])
+    meilleur = choisit_meilleur_reseau(resultats)
+    
     afficher_exemples(meilleur, X_test, Y_test, NB_EXEMPLES)
 
 
