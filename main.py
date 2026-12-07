@@ -8,7 +8,7 @@ import retropropagation as rp
 
 NOMBRE_ENTREES = 12
 PAS_DEPART = 5
-ERREUR_CIBLE = 0.0000001  # on s'arrête quand l'erreur passe sous cette valeur
+ERREUR_CIBLE = 0.00001  # on s'arrête quand l'erreur passe sous cette valeur
 MAX_TOURS = 20000         # nombre maximum de tours d'entraînement par réseau
 GRAINE = 42               # None pour avoir des poids différents à chaque lancement
 NB_EXEMPLES = 10          # nombre d'exemples affichés à la fin

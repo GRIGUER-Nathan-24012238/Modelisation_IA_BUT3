@@ -13,17 +13,17 @@ def derive_sigmoid(a):
     return a * (1 - a)
 
 
-def error_function(Y, Z):
+def error_function(Y, A):
     """Erreur moyenne entre la cible et la prédiction.
 
     Args:
         Y (np.ndarray): sorties cibles.
-        Z (np.ndarray): sorties prédites.
+        A (np.ndarray): sorties prédites.
 
     Returns:
         float: moyenne de ½ (y − a)².
     """
-    return np.mean(0.5 * (Y - Z) ** 2)
+    return np.mean(0.5 * (Y - A) ** 2)
 
 
 def retropagation(A_full, Y_full, W, B, pas):
