@@ -94,7 +94,7 @@ def entrainer(W, B, X, Y, nom):
     tours = 0
     erreur_precedente = 1000 * 1000
     interrompu = False
-    print("Entrainement du réseau :", nom)
+    print(f"Entrainement du réseau : {nom}")
 
     try:
         while tours < MAX_TOURS:
