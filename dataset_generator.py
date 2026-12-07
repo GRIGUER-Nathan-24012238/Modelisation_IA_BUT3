@@ -2,7 +2,7 @@ import csv
 import itertools
 
 
-NOMBRE_ENTREES = 12
+NOMBRE_ENTREES = 10
 
 def calculer_sortie(liste):
     if liste.count(1) <= 1:

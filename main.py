@@ -4,11 +4,11 @@ import retropropagation as rp
 import random 
 import time
 import math
+from dataset_generator import NOMBRE_ENTREES
 
-NOMBRE_ENTREES = 12
 PAS_DEPART = 5
 ERREUR_CIBLE = 0.00001  # on s'arrête quand l'erreur passe sous cette valeur
-MAX_TOURS = 1000        # nombre maximum de tours d'entraînement par réseau
+MAX_TOURS = 1000     # nombre maximum de tours d'entraînement par réseau
 NB_EXEMPLES = 10          # nombre d'exemples affichés à la fin
 AFFICHER_POIDS = False  
 
@@ -188,13 +188,14 @@ def afficher_exemples(resultat, X, Y, nombre):
 
     print(f"\n{nombre} exemples avec le réseau {resultat['nom']} :")
     for i in range(nombre):
-        prediction = np.argmax(sortie[i])
+        position = np.argmax(sortie[i])
         cible = np.argmax(Y[i])
-        if prediction==cible:
-            verdict = "Correct"
-        else:
-            verdict = "Incorrect"
-        print(f"cible {X[i]} | prédiction {prediction}, {verdict}")
+        prediction = np.zeros(len(sortie[i]))
+        prediction[position] = 1
+
+        verdict = "Correct" if position == cible else "Incorrect"
+
+        print(f"cible {X[i]} | prédiction {position}, {verdict}")
 
 
 def choisit_meilleur_reseau(resultats):

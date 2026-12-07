@@ -34,5 +34,6 @@ def pars_data(pourcentage_de_donnee_entrainement_souhaite):
     test_data = dataset_melange[len(training_data):]
     np.savetxt("./training_data.csv", training_data, delimiter=",", fmt="%d")
     np.savetxt("./test_data.csv", test_data, delimiter=",", fmt="%d")
+    
 pars_data(50)
 
