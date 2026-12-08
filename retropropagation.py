@@ -11,7 +11,7 @@ def derive_sigmoid(z):
     # return np.exp(z) / ((1 + np.exp(z)) ** 2)
     return z * (1 - z)
 
-def error_function(Y, Z):
+def error_function(Y, A):
     """
     Calculate the error between the target output and the predicted output.
 
@@ -19,7 +19,7 @@ def error_function(Y, Z):
         Y (numpy): The target output values.
         Z (numpy): The predicted output values.
     """
-    return np.mean(0.5 * (Y - Z) ** 2)
+    return np.mean(0.5 * (Y - A) ** 2)
 
         
 def retropagation(A_full, Y_full, W, B, pas):
@@ -58,7 +58,7 @@ def retropagation(A_full, Y_full, W, B, pas):
         grad = (A_full[i][-1]  - Y_full[i]) * derive_sigmoid(A_full[i][-1]) 
 
         for j in range(len(W) - 1, -1, -1):
-            grad_acc_W[j] += np.outer(grad, np.transpose(A_full[i][j]))
+            grad_acc_W[j] += np.outer(grad, A_full[i][j])
             grad_acc_B[j] += grad
 
             grad = (np.transpose(W[j]) @ grad) * derive_sigmoid(A_full[i][j]) # dérivé partiel * dérivé sigmoid
