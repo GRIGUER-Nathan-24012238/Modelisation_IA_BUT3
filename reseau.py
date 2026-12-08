@@ -15,8 +15,7 @@ class Reseau:
     def calcul_A(self, X):
         A = [np.array(X)]
         for i in range(len(self.W)):
-            # z = A(i-1)*W[i]+B[i] : marche pour 1 exemple ou pour tous les exemples d'un coup (1 ligne = 1 exemple)
-            z = A[-1] @ np.transpose(self.W[i]) + self.B[i]
+            z = np.dot(A[i], np.transpose(self.W[i])) + self.B[i]
             A.append(self.sigmoid(z))
         return A
     

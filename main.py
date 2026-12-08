@@ -172,7 +172,7 @@ def afficher_poids(nom, W, B):
 
 
 def afficher_exemples(resultat, X, Y, nombre):
-    """Affiche quelques exemples avec l'entrée, la position prédite et la position attendue.
+    """Affiche quelques exemples avec l'entrée, la position attendue et la position prédite.
 
     Args:
         resultat (dict): résultat du réseau à utiliser.
@@ -180,7 +180,7 @@ def afficher_exemples(resultat, X, Y, nombre):
         Y (np.ndarray): cibles.
         nombre (int): nombre d'exemples à afficher.
     """
-    _, pourcentage, sortie = evaluer(resultat["W"], resultat["B"], X[:nombre], Y[:nombre])
+    _, _, sortie = evaluer(resultat["W"], resultat["B"], X[:nombre], Y[:nombre])
     print()
     print("-"*50)
     print()
@@ -190,12 +190,10 @@ def afficher_exemples(resultat, X, Y, nombre):
     for i in range(nombre):
         position = np.argmax(sortie[i])
         cible = np.argmax(Y[i])
-        prediction = np.zeros(len(sortie[i]))
-        prediction[position] = 1
-
         verdict = "Correct" if position == cible else "Incorrect"
 
-        print(f"cible {X[i]} | prédiction {position}, {verdict}")
+        entree = "".join(str(int(b)) for b in X[i])
+        print(f"entrée {entree} | cible {cible} | prédiction {position}, {verdict}")
 
 
 def choisit_meilleur_reseau(resultats):

@@ -57,7 +57,7 @@ def retropagation(A_full, Y_full, W, B, pas):
     for j in range(len(W) - 1, -1, -1):
         # Poids : erreur de la couche × activation d'avant
         # gWˡ += δˡ (aˡ⁻¹)ᵀ
-        grad_acc_W[j] += np.transpose(grad) @ A_full[j]
+        grad_acc_W[j] += np.dot(np.transpose(grad),A_full[j])
 
         # Biais : somme des erreurs sur les exemples
         # gbˡ += δˡ
@@ -65,7 +65,7 @@ def retropagation(A_full, Y_full, W, B, pas):
 
         # Erreur de la couche d'avant : on renvoie l'erreur en arrière à travers les poids
         # δˡ⁻¹ = (Wˡ)ᵀ δˡ ⊙ aˡ⁻¹(1 − aˡ⁻¹)
-        grad = (grad @ np.array(W[j])) * derive_sigmoid(A_full[j])
+        grad = np.dot(grad,np.array(W[j])) * derive_sigmoid(A_full[j])
 
     # Descente de gradients : Wˡ −= η · gWˡ / n ;  bˡ −= η · gbˡ / n 
     for j in range(len(W)):
